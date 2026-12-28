@@ -222,7 +222,9 @@ function CommissionRow({
   return (
     <li className="tds-list__row">
       <div className="min-w-0 tds-stack tds-stack--tight">
-        <p className="font-semibold">{c.description ?? "Auftrag"}</p>
+        <p className="font-semibold">
+          {c.description ?? "Auftrag"} <span className={s.chip}>{s.label}</span>
+        </p>
         <p className="marginalia">
           {day(c.created_at)} · {VIA[c.via] ?? c.via} · {c.partner_name ?? "kein Partner"}
           {c.customer_email ? ` · ${c.customer_email}` : ""}
@@ -234,7 +236,6 @@ function CommissionRow({
         {c.note ? <p className="marginalia">„{c.note}“</p> : null}
       </div>
       <div className="tds-toolbar">
-        <span className={s.chip}>{s.label}</span>
         {c.status === "claimed" || c.status === "rejected" ? (
           <>
             <select
@@ -450,7 +451,10 @@ function Partners({ data, mutate }: { data: Overview; mutate: Mutate }) {
               <li key={p.id} className="tds-list__row">
                 <div className="min-w-0 tds-stack tds-stack--tight">
                   <p className="font-semibold">
-                    {p.name} <span className="marginalia">({p.public_name})</span>
+                    {p.name} <span className="marginalia">({p.public_name})</span>{" "}
+                    <span className={p.status === "active" ? "chip chip--success" : "chip chip--neutral"}>
+                      {p.status === "active" ? "Aktiv" : "Pausiert"}
+                    </span>
                   </p>
                   <p className="marginalia">
                     Code {p.code} · {percent(p.rate_percent)}
@@ -463,9 +467,6 @@ function Partners({ data, mutate }: { data: Overview; mutate: Mutate }) {
                   </p>
                 </div>
                 <div className="tds-toolbar">
-                  <span className={p.status === "active" ? "chip chip--success" : "chip chip--neutral"}>
-                    {p.status === "active" ? "Aktiv" : "Pausiert"}
-                  </span>
                   <button
                     type="button"
                     className="btn btn-ghost"
@@ -697,14 +698,15 @@ function Payouts({ data, mutate }: { data: Overview; mutate: Mutate }) {
             {due.map(({ partner, total }) => (
               <li key={partner.id} className="tds-list__row">
                 <div className="min-w-0">
-                  <p className="font-semibold">{partner.name}</p>
+                  <p className="font-semibold">
+                    {partner.name} · <span className="tabular-nums">{euros(total)}</span>
+                  </p>
                   <p className="marginalia">
                     {partner.iban_masked ? `IBAN ${partner.iban_masked}` : "Keine IBAN hinterlegt"}
                     {partner.tax_status ? ` · ${TAX[partner.tax_status]}` : ""}
                   </p>
                 </div>
                 <div className="tds-toolbar">
-                  <strong className="tabular-nums">{euros(total)}</strong>
                   <button
                     type="button"
                     className="btn btn-primary"
@@ -767,10 +769,10 @@ function Payouts({ data, mutate }: { data: Overview; mutate: Mutate }) {
             {data.payouts.map((p) => (
               <li key={p.id} className="tds-list__row">
                 <span>
-                  {day(p.paid_at)} · {p.partner_name ?? `Partner ${p.partner_id}`} · {p.reference ?? "ohne Zweck"}
+                  {day(p.paid_at)} · {p.partner_name ?? `Partner ${p.partner_id}`} · {p.reference ?? "ohne Zweck"} ·{" "}
+                  <strong className="tabular-nums">{euros(p.total_cents)}</strong>
                 </span>
                 <div className="tds-toolbar">
-                  <strong className="tabular-nums">{euros(p.total_cents)}</strong>
                   <button type="button" className="btn btn-ghost" onClick={() => void openStatement(p.id)}>
                     Abrechnung
                   </button>
